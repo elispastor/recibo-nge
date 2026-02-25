@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ngegestion · Recibo Verde</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .recibo-container {
+            max-width: 800px;
+            width: 100%;
+            background: #111520;
+            border-radius: 30px;
+            padding: clamp(15px, 4vw, 30px);
+            box-shadow: 0 30px 50px rgba(76, 175, 80, 0.2), 0 0 0 2px #4CAF50 inset;
+            position: relative;
+            overflow: hidden;
+        }
+        .recibo-content {
+            position: relative;
+            z-index: 2;
+        }
+        .scanner-mini {
+            background: #0a141f;
+            border-radius: 20px;
+            padding: 15px;
+            border: 2px solid #4CAF50;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scanner-mini::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #4CAF50, #81C784, #4CAF50, transparent);
+            filter: blur(2px);
+            animation: scanMove 4s infinite ease-in-out;
+        }
+        @keyframes scanMove {
+            0% { left: -100%; opacity: 0; }
+            10% { opacity: 1; }
+            50% { left: 100%; }
+            90% { opacity: 1; }
+            100% { left: 200%; opacity: 0; }
+        }
+        .scanner-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .waveform-mini {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 40px;
+        }
+        .wave-mini {
+            width: 8px;
+            background: linear-gradient(0deg, #4CAF50, #81C784);
+            border-radius: 4px 4px 0 0;
+            box-shadow: 0 0 15px #4CAF50;
+            animation: ondaMini 1s infinite alternate;
+        }
+        .wave-mini:nth-child(1) { height: 15px; }
+        .wave-mini:nth-child(2) { height: 25px; animation-delay: 0.1s; }
+        .wave-mini:nth-child(3) { height: 35px; animation-delay: 0.2s; }
+        .wave-mini:nth-child(4) { height: 20px; animation-delay: 0.3s; }
+        .wave-mini:nth-child(5) { height: 30px; animation-delay: 0.4s; }
+        .wave-mini:nth-child(6) { height: 18px; animation-delay: 0.5s; }
+        @keyframes ondaMini {
+            0% { transform: scaleY(0.9); opacity: 0.8; }
+            100% { transform: scaleY(1.3); opacity: 1; }
+        }
+        .scanner-brand-mini {
+            color: #4CAF50;
+            font-weight: 900;
+            font-size: 18px;
+            text-shadow: 0 0 10px #4CAF50;
+            letter-spacing: 2px;
+        }
+        .data-mini {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 8px;
+            color: #81C784;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-top: 1px dashed #4CAF50;
+            padding-top: 8px;
+        }
+        .header-texto {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .recibo-titulo {
+            font-size: 32px;
+            font-weight: 900;
+            color: #81C784;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px #4CAF50;
+        }
+        .titulo-negocio {
+            font-size: 38px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 3px 3px 0 #4CAF50;
+            line-height: 1.2;
+        }
+        .subtitulo {
+            font-size: 18px;
+            color: #81C784;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 8px;
+            display: inline-block;
+        }
+        .datos-negocio {
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #4CAF50;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            color: white;
+        }
+        .dato-item {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dato-item strong {
+            color: #4CAF50;
+        }
+        .numero-recibo {
+            text-align: right;
+            font-size: 18px;
+            font-weight: 700;
+            color: #81C784;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #4CAF50;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+        }
+        .numero-recibo input {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #4CAF50;
+            color: #81C784;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 10px;
+            width: 150px;
+        }
+        .qr-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .qr-section img {
+            width: 150px;
+            height: 150px;
+            border: 4px solid #4CAF50;
+            border-radius: 20px;
+            background: white;
+            padding: 8px;
+        }
+        .servicios-rapidos {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #4CAF50;
+        }
+        .servicios-rapidos h3 {
+            color: #81C784;
+            font-size: 18px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .botones-servicios {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn-servicio {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-servicio:hover {
+            background: #4CAF50;
+            color: black;
+            box-shadow: 0 0 15px #4CAF50;
+            transform: scale(1.05);
+        }
+        .tabla-servicios {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+            color: white;
+        }
+        .tabla-servicios th {
+            background: #4CAF50;
+            color: black;
+            padding: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+        .tabla-servicios td {
+            padding: 8px;
+            border-bottom: 1px solid #4CAF50;
+        }
+        .tabla-servicios input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #4CAF50;
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        .totales {
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #4CAF50;
+            text-align: right;
+        }
+        .total-line {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            font-size: 18px;
+            color: white;
+            margin: 8px 0;
+        }
+        .total-line.grande {
+            font-size: 24px;
+            font-weight: 900;
+            color: #81C784;
+            border-top: 2px solid #4CAF50;
+            padding-top: 10px;
+        }
+        .total-label {
+            color: #81C784;
+        }
+        .botones-accion {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: transparent;
+            border: 2px solid #4CAF50;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background: #4CAF50;
+            color: black;
+            box-shadow: 0 0 20px #4CAF50;
+        }
+        .btn-wa {
+            background: #25D366;
+            border-color: #25D366;
+            color: black;
+        }
+        .footer {
+            text-align: center;
+            color: #81C784;
+            font-size: 12px;
+            margin-top: 20px;
+            border-top: 1px solid #4CAF50;
+            padding-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="recibo-container">
+        <div class="recibo-content">
+            <!-- ESCÁNER VERDE -->
+            <div class="scanner-mini">
+                <div class="scanner-header">
+                    <div class="waveform-mini">
+                        <div class="wave-mini"></div>
+                        <div class="wave-mini"></div>
+                        <div class="wave-mini"></div>
+                        <div class="wave-mini"></div>
+                        <div class="wave-mini"></div>
+                        <div class="wave-mini"></div>
+                    </div>
+                    <div class="scanner-brand-mini">NGESCAN · VERDE</div>
+                </div>
+                <div class="data-mini">
+                    <span>⚡ ACTIVO</span>
+                    <span>🌡️ ONLINE</span>
+                    <span>🔴 VENTA</span>
+                    <span>✅ LISTO</span>
+                </div>
+            </div>
+
+            <!-- ENCABEZADO -->
+            <div class="header-texto">
+                <div class="recibo-titulo">RECIBO DE PAGO</div>
+                <div class="titulo-negocio">NGEGESTION</div>
+                <div class="subtitulo">TARJETAS DIGITALES · FACTURAS</div>
+            </div>
+
+            <!-- DATOS NEGOCIO -->
+            <div class="datos-negocio">
+                <div class="dato-item">📞 <strong>TEL:</strong> +57 324 4913371</div>
+                <div class="dato-item">📧 <strong>EMAIL:</strong> contacto@ngegestion.com</div>
+                <div class="dato-item">📍 <strong>DIR:</strong> Cúcuta, Colombia</div>
+                <div class="dato-item">⏰ <strong>HORARIO:</strong> Lun-Sáb 9am-7pm</div>
+            </div>
+
+            <!-- NÚMERO DE RECIBO -->
+            <div class="numero-recibo">
+                <span>RECIBO No.</span>
+                <input type="text" id="reciboNum" value="001-2026">
+            </div>
+
+            <!-- QR SEGURO -->
+            <div class="qr-section">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://tutarjetadigital.netlify.app&color=4CAF50" alt="QR Ngegestion">
+                <p style="color: #81C784; margin-top: 8px;">Escanea y descubre</p>
+            </div>
+
+            <!-- BOTONES DE PLANES -->
+            <div class="servicios-rapidos">
+                <h3>⚡ PLANES (un clic para agregar)</h3>
+                <div class="botones-servicios">
+                    <button class="btn-servicio" onclick="agregarPlan('Plan Básico', '25000')">🔹 BÁSICO · $25k</button>
+                    <button class="btn-servicio" onclick="agregarPlan('Plan Pro', '50000')">🔸 PRO · $50k</button>
+                    <button class="btn-servicio" onclick="agregarPlan('Plan Élite', '100000')">⭐ ÉLITE · $100k</button>
+                </div>
+            </div>
+
+            <!-- CAMPOS CLIENTE -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                <div class="campo" style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px;">
+                    <label style="color: #81C784; display: block;">👤 CLIENTE</label>
+                    <input type="text" id="cliente" value="" placeholder="Nombre del cliente" style="width:100%; background:transparent; border:none; border-bottom:2px solid #4CAF50; color:white; padding:5px;">
+                </div>
+                <div class="campo" style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 10px;">
+                    <label style="color: #81C784; display: block;">📝 CONCEPTO</label>
+                    <input type="text" id="concepto" value="" placeholder="Venta de tarjetas" style="width:100%; background:transparent; border:none; border-bottom:2px solid #4CAF50; color:white; padding:5px;">
+                </div>
+            </div>
+
+            <!-- TABLA DE SERVICIOS -->
+            <table class="tabla-servicios" id="tabla-servicios">
+                <thead><tr><th>DESCRIPCIÓN</th><th>VALOR</th></tr></thead>
+                <tbody>
+                    <tr><td><input type="text" id="desc1" value="" placeholder="Servicio"></td><td><input type="number" id="valor1" value="0" onchange="calcularTotal()"></td></tr>
+                    <tr><td><input type="text" id="desc2" value="" placeholder="Servicio"></td><td><input type="number" id="valor2" value="0" onchange="calcularTotal()"></td></tr>
+                    <tr><td><input type="text" id="desc3" value="" placeholder="Servicio"></td><td><input type="number" id="valor3" value="0" onchange="calcularTotal()"></td></tr>
+                </tbody>
+            </table>
+
+            <!-- TOTALES -->
+            <div class="totales">
+                <div class="total-line"><span class="total-label">TOTAL:</span> <span id="total">$0</span></div>
+                <div class="total-line"><span class="total-label">FORMA DE PAGO:</span> <input type="text" id="pago" value="Efectivo" style="background:transparent; border:none; border-bottom:2px solid #4CAF50; color:white; width:120px;"></div>
+            </div>
+
+            <!-- BOTONES ACCIÓN -->
+            <div class="botones-accion">
+                <button class="btn" onclick="limpiarCampos()">🔄 NUEVO</button>
+                <button class="btn btn-wa" onclick="enviarWhatsApp()">📱 WHATSAPP</button>
+            </div>
+
+            <!-- FOOTER CON FRASE PERSONALIZADA -->
+            <div class="footer">
+                <p>© 2026 Ngegestion · Todos los derechos reservados</p>
+                <p>Gracias por tu preferencia.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function agregarPlan(desc, valor) {
+            for (let i = 1; i <= 3; i++) {
+                let d = document.getElementById('desc' + i);
+                let v = document.getElementById('valor' + i);
+                if (d.value === "" || v.value == "0") {
+                    d.value = desc;
+                    v.value = valor;
+                    calcularTotal();
+                    return;
+                }
+            }
+            alert("Ya tienes 3 servicios. Edita o limpia.");
+        }
+
+        function calcularTotal() {
+            let total = 0;
+            for (let i = 1; i <= 3; i++) {
+                let v = document.getElementById('valor' + i).value;
+                if (v && !isNaN(v)) total += parseFloat(v);
+            }
+            document.getElementById('total').innerText = '$' + total.toLocaleString('es-CO');
+        }
+
+        function limpiarCampos() {
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('desc' + i).value = "";
+                document.getElementById('valor' + i).value = "0";
+            }
+            document.getElementById('cliente').value = "";
+            document.getElementById('concepto').value = "";
+            document.getElementById('pago').value = "Efectivo";
+            document.getElementById('reciboNum').value = "001-2026";
+            calcularTotal();
+        }
+
+        function enviarWhatsApp() {
+            let total = document.getElementById('total').innerText;
+            let cliente = document.getElementById('cliente').value || "cliente";
+            let recibo = document.getElementById('reciboNum').value;
+            let mensaje = `🧾 *NGEGESTION* 🧾%0A`;
+            mensaje += `Recibo No. ${recibo}%0A`;
+            mensaje += `Cliente: ${cliente}%0A`;
+            mensaje += `Total: ${total}%0A%0A`;
+            mensaje += `¡Gracias por tu preferencia! 🔥`;
+            window.open(`https://wa.me/573244913371?text=${mensaje}`, '_blank');
+        }
+
+        window.onload = calcularTotal;
+    </script>
+</body>
+</html>
